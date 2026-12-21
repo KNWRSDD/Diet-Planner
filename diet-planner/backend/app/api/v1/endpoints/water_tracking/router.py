@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.orm import Session
 from typing import List, Optional
 import uuid
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 
 from app.core.database import get_db
 from app.dependencies.auth import get_current_active_user
@@ -27,7 +27,7 @@ def create_water_entry(
         user_id=current_user.id,
         amount_ml=entry_in.amount_ml,
         date=entry_in.date,
-        time=datetime.utcnow(),
+        time=datetime.now(timezone.utc),
         notes=entry_in.notes,
     )
     db.add(entry)

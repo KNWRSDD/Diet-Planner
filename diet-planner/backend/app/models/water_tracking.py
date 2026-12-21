@@ -1,7 +1,7 @@
 """Water Tracking models for tracking daily water intake."""
 
 import uuid
-from datetime import datetime, date
+from datetime import datetime, date, timezone
 from sqlalchemy import Column, String, Float, Integer, Text, Boolean, DateTime, Date, ForeignKey
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
@@ -16,9 +16,9 @@ class WaterEntry(Base):
     user_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     amount_ml = Column(Float, nullable=False)  # amount in milliliters
     date = Column(Date, nullable=False)
-    time = Column(DateTime, default=datetime.utcnow, nullable=False)
+    time = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
     notes = Column(Text, nullable=True)
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
 
     # Relationships
     user = relationship("User")

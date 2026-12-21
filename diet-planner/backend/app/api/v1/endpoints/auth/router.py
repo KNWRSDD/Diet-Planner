@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
-from datetime import timedelta, datetime
+from datetime import timedelta, datetime, timezone
 import uuid
 import jwt as jwt_lib
 
@@ -42,7 +42,7 @@ def register(user_in: UserCreate, db: Session = Depends(get_db)):
 
     # Create email verification token
     verification_token_str = str(uuid.uuid4())
-    expires_at = datetime.utcnow() + timedelta(hours=24)
+    expires_at = datetime.now(timezone.utc) + timedelta(hours=24)
     db.add(EmailVerificationToken(
         id=uuid.uuid4(),
         user_id=new_user.id,
@@ -70,8 +70,8 @@ def login(user_in: LoginCreate, db: Session = Depends(get_db)):
         access_token=access_token,
         refresh_token=refresh_token,
         token_type="bearer",
-        access_token_expires=datetime.utcnow() + timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES),
-        refresh_token_expires=datetime.utcnow() + timedelta(days=7),
+        access_token_expires=datetime.now(timezone.utc) + timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES),
+        refresh_token_expires=datetime.now(timezone.utc) + timedelta(days=7),
     )
 
 
@@ -84,7 +84,7 @@ def verify_email(request: EmailVerificationVerify, db: Session = Depends(get_db)
     if not token_record:
         raise HTTPException(status_code=400, detail="Invalid or expired verification token")
 
-    if token_record.expires_at < datetime.utcnow():
+    if token_record.expires_at < datetime.now(timezone.utc):
         raise HTTPException(status_code=400, detail="Verification token expired")
 
     user = db.query(User).filter(User.id == token_record.user_id).first()
@@ -105,7 +105,7 @@ def request_password_reset(request: PasswordResetRequest, db: Session = Depends(
         raise HTTPException(status_code=404, detail="User not found")
 
     token_str = str(uuid.uuid4())
-    expires_at = datetime.utcnow() + timedelta(hours=1)
+    expires_at = datetime.now(timezone.utc) + timedelta(hours=1)
     db.add(PasswordResetToken(
         id=uuid.uuid4(),
         user_id=user.id,
@@ -126,7 +126,7 @@ def reset_password(request: PasswordResetVerify, db: Session = Depends(get_db)):
     if not token_record or token_record.is_used:
         raise HTTPException(status_code=400, detail="Invalid or expired token")
 
-    if token_record.expires_at < datetime.utcnow():
+    if token_record.expires_at < datetime.now(timezone.utc):
         raise HTTPException(status_code=400, detail="Token expired")
 
     user = db.query(User).filter(User.id == token_record.user_id).first()

@@ -2,7 +2,7 @@
 
 import enum
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 
 from sqlalchemy import (
     Boolean,
@@ -50,8 +50,8 @@ class Recipe(Base):
     carbs_g_per_serving = Column(Float, nullable=False, default=0)
     fat_g_per_serving = Column(Float, nullable=False, default=0)
 
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow,
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
+    updated_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc),
                         nullable=False)
 
     items = relationship("RecipeItem", back_populates="recipe",
@@ -88,7 +88,7 @@ class GroceryList(Base):
     source_recipe_id = Column(UUID(as_uuid=True), ForeignKey("recipes.id",
                                                              ondelete="SET NULL"),
                               nullable=True)
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
 
     items = relationship("GroceryItem", back_populates="grocery_list",
                          cascade="all, delete-orphan")

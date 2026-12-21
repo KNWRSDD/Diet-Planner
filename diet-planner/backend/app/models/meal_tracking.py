@@ -1,7 +1,7 @@
 """Meal Tracking models for tracking what users eat."""
 
 import uuid
-from datetime import datetime, date
+from datetime import datetime, date, timezone
 from sqlalchemy import Column, String, Float, Integer, Text, Boolean, DateTime, Date, ForeignKey
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
@@ -18,10 +18,10 @@ class MealEntry(Base):
     food_name = Column(String(200), nullable=False)  # snapshot in case food is deleted
     meal_type = Column(String(50), nullable=False)  # breakfast, lunch, dinner, snack
     date = Column(Date, nullable=False)
-    time = Column(DateTime, default=datetime.utcnow, nullable=False)
+    time = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
     quantity_g = Column(Float, nullable=False)  # quantity consumed in grams
     notes = Column(Text, nullable=True)
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
 
     # Calculated nutrition for this entry (per quantity_g consumed)
     calories = Column(Float, nullable=False, default=0)

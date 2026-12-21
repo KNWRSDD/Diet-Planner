@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from typing import List
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 
 from app.core.database import get_db
 from app.dependencies.auth import get_current_active_user
@@ -164,7 +164,7 @@ def respond_to_connection(
         conn.status = ConnectionStatus.ACCEPTED
     else:
         conn.status = ConnectionStatus.REJECTED
-    conn.responded_at = datetime.utcnow()
+    conn.responded_at = datetime.now(timezone.utc)
 
     db.commit()
     db.refresh(conn)

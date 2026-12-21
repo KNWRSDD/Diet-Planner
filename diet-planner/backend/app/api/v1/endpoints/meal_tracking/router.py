@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import func
 from typing import List, Optional
 import uuid
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 
 from app.core.database import get_db
 from app.dependencies.auth import get_current_active_user
@@ -54,7 +54,7 @@ def create_meal_entry(
         food_name=entry_in.food_name,
         meal_type=entry_in.meal_type,
         date=entry_in.date,
-        time=datetime.utcnow(),
+        time=datetime.now(timezone.utc),
         quantity_g=entry_in.quantity_g,
         notes=entry_in.notes,
         **nutrition,

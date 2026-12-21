@@ -3,7 +3,6 @@ from sqlalchemy.orm import Session, joinedload
 from sqlalchemy import func, or_
 from typing import List, Optional
 import uuid
-from datetime import datetime
 
 from app.core.database import get_db
 from app.dependencies.auth import get_current_active_user, get_current_admin_user

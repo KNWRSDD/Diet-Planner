@@ -1,7 +1,7 @@
 """Trainer-client relationship models."""
 
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 from sqlalchemy import Column, String, ForeignKey, DateTime, Enum as SQLEnum, Text
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
@@ -31,7 +31,7 @@ class TrainerClient(Base):
     status = Column(SQLEnum(ConnectionStatus), default=ConnectionStatus.PENDING, nullable=False)
     invited_by = Column(SQLEnum(InvitedBy), nullable=False)
     message = Column(Text, nullable=True)
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
     responded_at = Column(DateTime, nullable=True)
 
     # Relationships
