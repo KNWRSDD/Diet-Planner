@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # Diet Planner & Trainer Management Platform
 
 A production-oriented platform for diet planning and trainer management.
@@ -10,4 +9,4 @@ A production-oriented platform for diet planning and trainer management.
 - `docs/`: Documentation
 =======
 # Diet-Planner
->>>>>>> origin/main
+
