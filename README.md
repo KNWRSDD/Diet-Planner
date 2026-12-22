@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Diet Planner & Trainer Management Platform
 
 A production-oriented platform for diet planning and trainer management.
@@ -7,3 +8,6 @@ A production-oriented platform for diet planning and trainer management.
 - `web/`: React + TypeScript + Vite + Tailwind
 - `mobile/`: React Native + Expo
 - `docs/`: Documentation
+=======
+# Diet-Planner
+>>>>>>> origin/main
