@@ -1,0 +1,1015 @@
+openapi: 3.1.0
+info:
+  title: Diet Planner & Trainer Management Platform API
+  version: '1.0.0'
+  description: >
+    Production-grade Diet Planner platform with Web and Mobile ecosystems.
+    Both backends implement identical API contracts.
+  contact:
+    name: Diet Planner Team
+    email: dev@local.com
+servers:
+  - url: http://web-backend.local/api/v1
+    description: Web backend server
+  - url: http://mobile-backend.local/api/v1
+    description: Mobile backend server
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    # Common Enums
+    Role:
+      enum: [user, trainer, admin]
+      type: string
+
+    Gender:
+      enum: [male, female, other, not_specified]
+      type: string
+
+    MealType:
+      enum: [breakfast, lunch, dinner, snack]
+      type: string
+
+    MealFrequency:
+      enum: [twice_daily, three_times_daily, four_times_daily, five_times_daily]
+      type: string
+
+    IndianCuisine:
+      enum: [north_indian, south_indian, east_indian, west_indian, gujarati, punjabi, maharashtrian, bengali, kerala, orissa, delhi, mumbai]
+      type: string
+
+    GoalType:
+      enum: [weight_loss, muscle_gain, maintenance, health_focus]
+      type: string
+
+    # Response Models
+    APIResponse:
+      type: object
+      required: [success]
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/ApiData'
+        errors:
+          type: array
+          items:
+            type: string
+        timestamp:
+          type: string
+          format: date-time
+
+    PaginatedResponse:
+      type: object
+      required: [items, total, page, per_page]
+      properties:
+        items:
+          type: array
+        total:
+          type: integer
+        page:
+          type: integer
+        per_page:
+          type: integer
+        has_next:
+          type: boolean
+        has_prev:
+          type: boolean
+
+    TokenResponse:
+      type: object
+      required: [access_token, refresh_token]
+      properties:
+        access_token:
+          type: string
+        refresh_token:
+          type: string
+        token_type:
+          type: string
+          enum: [bearer]
+        expires_in:
+          type: integer
+
+    UserInfo:
+      type: object
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+        username:
+          type: string
+        first_name:
+          type: string
+        last_name:
+          type: string
+        role:
+          $ref: '#/components/schemas/Role'
+        is_active:
+          type: boolean
+
+    FoodItem:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        serving_size:
+          type: number
+        calories:
+          type: number
+        protein:
+          type: number
+        carbs:
+          type: number
+        fat:
+          type: number
+        fiber:
+          type: number
+        sodium:
+          type: number
+        calcium:
+          type: number
+        iron:
+          type: number
+        vitamin_c:
+          type: number
+        cuisine_type:
+          $ref: '#/components/schemas/IndianCuisine'
+        is_indian_food:
+          type: boolean
+
+    NutritionGoal:
+      type: object
+      required: [age, gender, height, weight, activity_level, goal_type]
+      properties:
+        age:
+          type: integer
+        gender:
+          $ref: '#/components/schemas/Gender'
+        height:
+          type: number
+        weight:
+          type: number
+        activity_level:
+          type: string
+          enum: [sedentary, light, moderate, active, very_active]
+        goal_type:
+          $ref: '#/components/schemas/GoalType'
+        desired_weight:
+          type: number
+        duration_weeks:
+          type: integer
+
+    DailyNutritionPlan:
+      type: object
+      required: [calories, protein, carbs, fat, fiber]
+      properties:
+        calories:
+          type: number
+        protein:
+          type: number
+        carbs:
+          type: number
+        fat:
+          type: number
+        fiber:
+          type: number
+
+    DietPlanRequest:
+      type: object
+      required: [goal_type, user_id]
+      properties:
+        user_id:
+          type: string
+        nutrition_goal:
+          $ref: '#/components/schemas/NutritionGoal'
+        preferred_cuisines:
+          type: array
+          items:
+            $ref: '#/components/schemas/IndianCuisine'
+        meal_frequency:
+          $ref: '#/components/schemas/MealFrequency'
+        allergies:
+          type: array
+          items:
+            type: string
+        dietary_restrictions:
+          type: array
+          items:
+            type: string
+        budget_range:
+          type: array
+          items:
+            type: number
+          minItems: 2
+          maxItems: 2
+
+    DietPlanResponse:
+      type: object
+      required: [plan_id, user_id, generated_date, calories, meals, nutrition_summary, shopping_list]
+      properties:
+        plan_id:
+          type: string
+        user_id:
+          type: string
+        generated_date:
+          type: string
+          format: date-time
+        calories:
+          type: number
+        meals:
+          type: array
+          items:
+            type: object
+            properties:
+              meal_type:
+                $ref: '#/components/schemas/MealType'
+              total_calories:
+                type: number
+        nutrition_summary:
+          $ref: '#/components/schemas/DailyNutritionPlan'
+        shopping_list:
+          type: array
+
+    ProgressEntry:
+      type: object
+      required: [id, user_id, date, weight]
+      properties:
+        id:
+          type: string
+        user_id:
+          type: string
+        date:
+          type: string
+          format: date-time
+        weight:
+          type: number
+        notes:
+          type: string
+
+    ErrorDetail:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        details:
+          type: object
+
+    ErrorResponse:
+      type: object
+      required: [success, error]
+      properties:
+        success:
+          type: boolean
+        error:
+          $ref: '#/components/schemas/ErrorDetail'
+        timestamp:
+          type: string
+          format: date-time
+
+paths:
+  # ==================== AUTHENTICATION ====================
+
+  /auth/register:
+    post:
+      summary: Register a new user
+      tags: [Auth]
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, username, password]
+              properties:
+                email:
+                  type: string
+                  format: email
+                username:
+                  type: string
+                password:
+                  type: string
+                  minLength: 8
+                first_name:
+                  type: string
+                last_name:
+                  type: string
+                gender:
+                  $ref: '#/components/schemas/Gender'
+      responses:
+        '200':
+          description: User registered successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenResponse'
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /auth/login:
+    post:
+      summary: Authenticate user and return tokens
+      tags: [Auth]
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenResponse'
+        '401':
+          description: Invalid credentials
+
+  /auth/refresh:
+    post:
+      summary: Refresh access token
+      tags: [Auth]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refresh_token]
+              properties:
+                refresh_token:
+                  type: string
+      responses:
+        '200':
+          description: Token refreshed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenResponse'
+
+  /auth/logout:
+    post:
+      summary: Logout and revoke refresh token
+      tags: [Auth]
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Logout successful
+
+  # ==================== USER PROFILES ====================
+
+  /users/me:
+    get:
+      summary: Get current user profile
+      tags: [Users]
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: User profile retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserInfo'
+        '401':
+          description: Unauthorized
+
+    put:
+      summary: Update current user profile
+      tags: [Users]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                first_name:
+                  type: string
+                last_name:
+                  type: string
+                height:
+                  type: number
+                weight:
+                  type: number
+                age:
+                  type: integer
+                activity_level:
+                  type: string
+                  enum: [sedentary, light, moderate, active, very_active]
+                goal_type:
+                  $ref: '#/components/schemas/GoalType'
+      responses:
+        '200':
+          description: Profile updated successfully
+
+  # ==================== NUTRITION CALCULATOR ====================
+
+  /nutrition/calculate:
+    post:
+      summary: Calculate daily nutrition requirements
+      tags: [Nutrition]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NutritionGoal'
+      responses:
+        '200':
+          description: Nutrition calculation completed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: '#/components/schemas/DailyNutritionPlan'
+
+  # ==================== INDIAN FOOD DATABASE ====================
+
+  /foods:
+    get:
+      summary: Search Indian food database
+      tags: [Foods]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: cuisine
+          in: query
+          schema:
+            $ref: '#/components/schemas/IndianCuisine'
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: per_page
+          in: query
+          schema:
+            type: integer
+            default: 20
+            maximum: 100
+      responses:
+        '200':
+          description: Food items retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedResponse'
+                content:
+                  application/json:
+                    schema:
+                      $ref: '#/components/schemas/PaginatedResponse'
+
+    post:
+      summary: Search foods (POST for complex queries)
+      tags: [Foods]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                search:
+                  type: string
+                cuisine:
+                  $ref: '#/components/schemas/IndianCuisine'
+                page:
+                  type: integer
+                  default: 1
+                per_page:
+                  type: integer
+                  default: 20
+      responses:
+        '200':
+          description: Food items retrieved
+
+  /foods/{food_id}:
+    get:
+      summary: Get specific food item
+      tags: [Foods]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: food_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Food item retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FoodItem'
+        '404':
+          description: Food not found
+
+  # ==================== DIET PLANNING ====================
+
+  /diet-plans:
+    post:
+      summary: Generate automatic diet plan
+      tags: [DietPlanning]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DietPlanRequest'
+      responses:
+        '200':
+          description: Diet plan generated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DietPlanResponse'
+
+    get:
+      summary: List user's diet plans
+      tags: [DietPlanning]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: per_page
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: Diet plans retrieved
+
+  /diet-plans/{diet_id}:
+    get:
+      summary: Get diet plan details
+      tags: [DietPlanning]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: diet_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Diet plan details
+
+  # ==================== MEAL TRACKING ====================
+
+  /meals:
+    post:
+      summary: Log a meal
+      tags: [Tracking]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [meal_type, foods]
+              properties:
+                date:
+                  type: string
+                  format: date
+                meal_type:
+                  $ref: '#/components/schemas/MealType'
+                foods:
+                  type: array
+                  items:
+                    type: object
+                    required: [food_id, quantity]
+                    properties:
+                      food_id:
+                        type: string
+                      quantity:
+                        type: number
+
+    get:
+      summary: List logged meals
+      tags: [Tracking]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: date
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: per_page
+          in: query
+          schema:
+            type: integer
+            default: 20
+
+  # ==================== WATER TRACKING ====================
+
+  /water:
+    post:
+      summary: Log water intake
+      tags: [Tracking]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [amount_ml]
+              properties:
+                amount_ml:
+                  type: number
+                date:
+                  type: string
+                  format: date
+
+    get:
+      summary: Get water intake summary
+      tags: [Tracking]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: date
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: days
+          in: query
+          schema:
+            type: integer
+
+  # ==================== WEIGHT TRACKING ====================
+
+  /weight:
+    post:
+      summary: Log weight measurement
+      tags: [Tracking]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [weight]
+              properties:
+                weight:
+                  type: number
+                date:
+                  type: string
+                  format: date
+                notes:
+                  type: string
+
+    get:
+      summary: Get weight history
+      tags: [Tracking]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: start_date
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: end_date
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: per_page
+          in: query
+          schema:
+            type: integer
+            default: 30
+
+  # ==================== RECIPES ====================
+
+  /recipes:
+    post:
+      summary: Create a new recipe
+      tags: [Recipes]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, instructions]
+              properties:
+                name:
+                  type: string
+                description:
+                  type: string
+                cuisine_type:
+                  $ref: '#/components/schemas/IndianCuisine'
+                ingredients:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      food_id:
+                        type: string
+                      quantity:
+                        type: number
+                instructions:
+                  type: string
+                servings:
+                  type: integer
+                prep_time_minutes:
+                  type: integer
+
+    get:
+      summary: List recipes
+      tags: [Recipes]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: cuisine
+          in: query
+          schema:
+            $ref: '#/components/schemas/IndianCuisine'
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: per_page
+          in: query
+          schema:
+            type: integer
+            default: 20
+
+  /recipes/{recipe_id}:
+    get:
+      summary: Get recipe details
+      tags: [Recipes]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: recipe_id
+          in: path
+          required: true
+          schema:
+            type: string
+
+  # ==================== GROCERY LISTS ====================
+
+  /grocery-lists:
+    get:
+      summary: Get grocery list from diet plan
+      tags: [Grocery]
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Grocery list retrieved
+
+  # ==================== PROGRESS REPORTS ====================
+
+  /reports/progress:
+    get:
+      summary: Get progress summary
+      tags: [Reports]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: period
+          in: query
+          schema:
+            type: string
+            enum: [week, month, year]
+            default: month
+        - name: comparison
+          in: query
+          schema:
+            type: boolean
+
+  # ==================== NOTIFICATIONS ====================
+
+  /notifications:
+    get:
+      summary: Get user notifications
+      tags: [Notifications]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: read
+          in: query
+          schema:
+            type: boolean
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: per_page
+          in: query
+          schema:
+            type: integer
+            default: 20
+
+    post:
+      summary: Mark notification as read
+      tags: [Notifications]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [notification_id]
+              properties:
+                notification_id:
+                  type: string
+
+  # ==================== ADMIN ====================
+
+  /admin/users:
+    get:
+      summary: List all users (admin only)
+      tags: [Admin]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: role
+          in: query
+          schema:
+            type: string
+            enum: [user, trainer, admin]
+        - name: is_active
+          in: query
+          schema:
+            type: boolean
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: per_page
+          in: query
+          schema:
+            type: integer
+            default: 20
+
+    post:
+      summary: Create user (admin only)
+      tags: [Admin]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenResponse'
+
+  /admin/users/{user_id}:
+    get:
+      summary: Get user details (admin only)
+      tags: [Admin]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          schema:
+            type: string
+
+    patch:
+      summary: Update user role (admin only)
+      tags: [Admin]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [role]
+              properties:
+                role:
+                  type: string
+                  enum: [user, trainer, admin]
+
+    delete:
+      summary: Soft delete user (admin only)
+      tags: [Admin]
+      security:
+        - bearerAuth: []
+
+# Tags (for API documentation grouping)
+tags:
+  - name: Auth
+    description: Authentication and authorization
+
+  - name: Users
+    description: User profile management
+
+  - name: Nutrition
+    description: Nutrition calculations
+
+  - name: Foods
+    description: Indian food database
+
+  - name: DietPlanning
+    description: Diet planning and generation
+
+  - name: Tracking
+    description: Meal, water, and weight tracking
+
+  - name: Recipes
+    description: Recipe management
+
+  - name: Grocery
+    description: Grocery list management
+
+  - name: Reports
+    description: Progress reports and analytics
+
+  - name: Notifications
+    description: User notifications
+
+  - name: Admin
+    description: Administrative functions
